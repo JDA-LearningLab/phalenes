@@ -1,0 +1,470 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Phalènes du bouleau</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Nunito:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: carnet de terrain vivant pour des élèves de seconde, clair et un peu joueur
+   IDEA: un gros plan d'écorce de bouleau, avec les phalènes posées dessus et les oiseaux qui chassent
+   PICTURE: l'écorce animée (claire à lichens ou noircie de suie), oiseaux qui piquent, courbe qui se trace
+   COLOUR and TYPE: blanc d'écorce, charbon, vert lichen en soutien, rouge-gorge en accent ; Rubik + Nunito
+   LAYOUT: titre sobre, simulation en premier écran, puis repères historiques, puis QCM autocorrectif */
+:root{color-scheme:light dark;--bg:light-dark(#f4f3ef,#1b1c1a);--card:light-dark(#ffffff,#262825);--ink:light-dark(#1e1f1c,#ecebe6);--soft:light-dark(#5d605a,#a9aca4);--line:light-dark(#dddcd5,#3a3d38);--lichen:light-dark(#6f8a2c,#a7c45a);--acc:#e0552c;--ok:light-dark(#2e7d32,#7bc67e);--ko:light-dark(#c62828,#ff8a80)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Rubik,system-ui,sans-serif;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(20px,3.5vw,48px) max(4vw,16px)}.wrap{max-width:1240px;margin:0 auto}
+button,select{font:inherit;font-size:16px;min-height:44px;border-radius:10px;cursor:pointer}
+button:focus-visible,select:focus-visible,input:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+header{background:#2a2b27;color:#f1efe8}
+header h1{font-size:clamp(30px,4.6vw,48px)}
+header p{max-width:68ch;margin:.6em 0 0;color:#cfcdc4}
+header em{color:#c9dd8a;font-style:normal;font-weight:700}
+</style>
+<header class="band"><div class="wrap">
+  <h1>Les phalènes du bouleau</h1>
+  <p>En Angleterre, la phalène <em>Biston betularia</em> existe sous deux formes : claire (tachetée) et sombre (<i>carbonaria</i>). Elle se repose le jour sur les troncs, où les oiseaux la chassent à vue. Que devient la population quand la pollution noircit les écorces ?</p>
+</div></header>
+
+<style>
+.sim{display:grid;grid-template-columns:minmax(0,1.9fr) minmax(0,1fr);gap:20px;align-items:start}
+.stage{position:relative;border-radius:16px;overflow:hidden;box-shadow:0 8px 24px rgba(0,0,0,.18);background:#777}
+#cv{display:block;width:100%;height:clamp(280px,42vw,430px);touch-action:manipulation}
+.badge{position:absolute;left:12px;top:12px;background:rgba(20,20,18,.78);color:#fff;padding:6px 12px;border-radius:999px;font-weight:700;font-size:14px}
+.timer{position:absolute;right:12px;top:12px;background:var(--acc);color:#fff;padding:6px 12px;border-radius:999px;font-weight:700;display:none}
+.panel{background:var(--card);border:1px solid var(--line);border-radius:16px;padding:18px;display:grid;gap:14px}
+.panel label{font-weight:700;font-size:15px;display:block;margin-bottom:4px}
+.panel select{width:100%;padding:0 10px;border:1px solid var(--line);background:var(--bg);color:var(--ink)}
+.hint{font-size:14px;color:var(--soft);margin:4px 0 0}
+input[type=range]{width:100%;accent-color:var(--acc);height:32px}
+.row{display:flex;flex-wrap:wrap;gap:8px}
+.btn{border:0;background:var(--ink);color:var(--bg);padding:0 16px;font-weight:700}
+.btn.alt{background:transparent;color:var(--ink);border:2px solid var(--ink)}
+.btn.play{background:var(--acc);color:#fff}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.chk{display:flex;gap:10px;align-items:center;font-weight:700;min-height:44px}
+.chk input{width:22px;height:22px;accent-color:var(--acc)}
+.stats{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;text-align:center}
+.stats div{background:var(--bg);border-radius:10px;padding:8px 4px}
+.stats b{display:block;font-family:Rubik;font-size:26px;line-height:1.1}
+.stats span{font-size:13px;color:var(--soft)}
+.scen{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px;margin-top:14px}
+.sb{display:flex;gap:8px;align-items:center;text-align:left;border:2px solid var(--line);background:var(--card);color:var(--ink);padding:8px 10px;line-height:1.2;font-weight:700;font-size:15px}
+.sb b{flex:none;width:28px;height:28px;border-radius:50%;display:grid;place-items:center;background:var(--bg);font-family:Rubik}
+.sb small{display:block;font-weight:400;font-size:13px;color:var(--soft);margin-top:2px}
+.sb:hover{border-color:var(--ink)}.sb[aria-pressed=true]{border-color:var(--acc);background:light-dark(#fff1ec,#3a2620)}.sb[aria-pressed=true] b{background:var(--acc);color:#fff}
+.sctxt{margin:10px 2px 0;font-size:15px;color:var(--soft)}
+@media(max-width:700px){.scen{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.graph{margin-top:18px;background:var(--card);border:1px solid var(--line);border-radius:16px;padding:14px 14px 8px}
+.graph h3{font-size:18px;margin-bottom:6px}
+.fig{position:relative;height:220px}.fig>svg{position:absolute;inset:0;width:100%;height:100%}
+.legend{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-top:4px}
+.legend i{display:inline-block;width:18px;height:4px;vertical-align:middle;margin-right:6px;border-radius:2px}
+.gamebar{display:flex;flex-wrap:wrap;align-items:center;gap:12px 18px;margin-bottom:12px}.gamebar p{margin:0;flex:1 1 260px;color:var(--soft);font-size:15px}.gamebar .btn{white-space:normal;text-align:left;padding:8px 18px;display:inline-flex;align-items:center}
+#msg{margin-bottom:14px}
+.msg{background:light-dark(#fff4ef,#3a2620);border-left:5px solid var(--acc);padding:10px 14px;border-radius:8px;font-size:15px;display:none}
+@media(max-width:860px){.sim{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band"><div class="wrap">
+  <div class="gamebar">
+    <button class="btn play" id="game"><svg width="42" height="42" viewBox="-3 -6 46 44" aria-hidden="true" style="flex:none;margin-right:10px;background:#fff8f0;border-radius:50%">
+<path d="M9 17 L1 13 L3 19 L0 23 L10 21Z" fill="#5b4a3a"/>
+<ellipse cx="18" cy="18" rx="11" ry="9" fill="#7a624c"/>
+<path d="M18 11c6 0 10 4 10 9 0 4-4 7-9 7-3 0-5-2-5-5 0-5 1-11 4-11z" fill="#f08a3c"/>
+<circle cx="26" cy="11" r="7" fill="#7a624c"/>
+<path d="M23 13c2 4 5 5 8 3-1-3-4-5-8-3z" fill="#f08a3c"/>
+<path d="M10 15c4-4 10-4 12 0-3 4-9 5-12 0z" fill="#5b4a3a"/>
+<path d="M11 15c3 0 6 1 8 2" stroke="#3e3226" stroke-width="1" fill="none"/>
+<circle cx="28" cy="9.5" r="2" fill="#fff"/><circle cx="28.5" cy="9.5" r="1.3" fill="#1d1d1b"/><circle cx="29" cy="9" r=".45" fill="#fff"/>
+<path d="M32.5 10.5 L38 12 L32.5 13.2Z" fill="#2a2b27"/>
+<path d="M17 27v3M21 27v3M15.5 30h3M19.5 30h3" stroke="#3e3226" stroke-width="1.3" stroke-linecap="round"/>
+</svg><svg width="42" height="42" viewBox="-3 -6 46 44" aria-hidden="true" style="flex:none;margin-right:10px;margin-left:-4px;background:#fff8f0;border-radius:50%">
+<path d="M10 18 L0 15 L1 21Z" fill="#4f6273"/>
+<ellipse cx="18" cy="18" rx="11" ry="8" fill="#8a9a4e"/>
+<ellipse cx="22" cy="21" rx="8" ry="6.5" fill="#f2d03b"/>
+<path d="M26 16 Q23 22 18 26" stroke="#151515" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+<circle cx="27" cy="11" r="7" fill="#151515"/>
+<ellipse cx="28" cy="12.8" rx="4" ry="2.8" fill="#fff"/>
+<circle cx="29.5" cy="8.5" r="1.1" fill="#fff"/>
+<path d="M33.5 10 L37.5 11.2 L33.5 12.6Z" fill="#151515"/>
+<path d="M8 16c4-4 10-4 12 0-3 4-9 5-12 0z" fill="#4f6273"/>
+<path d="M10 15.5h7" stroke="#f4f4ef" stroke-width="1.3"/>
+<path d="M17 26v3M21 26v3M15.5 29h3M19.5 29h3" stroke="#3e3226" stroke-width="1.3" stroke-linecap="round"/>
+</svg>Joue l'oiseau pour comprendre la pression de sélection (15 s)</button>
+    <p>Commence par là : pendant 15 secondes, clique sur les phalènes que tu repères sur le tronc. Lesquelles as-tu mangées ?</p>
+  </div>
+  <div class="msg" id="msg"></div>
+  <div class="sim">
+    <div>
+      <div class="stage">
+        <canvas id="cv" aria-label="Écorce de bouleau avec des phalènes et des oiseaux prédateurs"></canvas>
+        <div class="badge" id="phase">Prêt</div>
+        <div class="timer" id="timer">15 s</div>
+      </div>
+      <div class="scen" role="group" aria-label="Choisir un scénario">
+        <button class="sb" data-s="a"><b>1</b><span>Forêt non polluée<small>avant 1850</small></span></button>
+        <button class="sb" data-s="b"><b>2</b><span>Révolution industrielle<small>Manchester, 1850-1900</small></span></button>
+        <button class="sb" data-s="c"><b>3</b><span>Retour à l'air pur<small>après 1956</small></span></button>
+        <button class="sb" data-s="d"><b>4</b><span>Forêt polluée sans oiseaux<small>pas de prédateur</small></span></button>
+      </div>
+      <p class="sctxt" id="scTxt"></p>
+      <div class="graph">
+        <h3>Proportion de phalènes sombres au fil des générations</h3>
+        <div class="fig"><svg id="gr" role="img" aria-label="Courbe du pourcentage de formes sombres"></svg></div>
+        <div class="legend"><span><i style="background:var(--acc)"></i>% de formes sombres</span><span><i style="background:#8a8a84;height:10px;opacity:.45"></i>pollution des troncs</span></div>
+      </div>
+    </div>
+    <div class="panel">
+      <div>
+        <label for="pol">Couleur des troncs : <span id="polTxt"></span></label>
+        <input type="range" id="pol" min="0" max="100" step="5" value="100">
+        <p class="hint">Tu peux changer l'environnement pendant la simulation.</p>
+      </div>
+      <label class="chk"><input type="checkbox" id="birds" checked> Oiseaux prédateurs présents</label>
+      <div class="row">
+        <button class="btn" id="run">▶ Lancer</button>
+        <button class="btn alt" id="step" title="Faire avancer le modèle génération par génération">+1 génération</button>
+        <button class="btn alt" id="reset">↺ Recommencer</button>
+      </div>
+      <p class="hint" style="margin-top:-6px"><b>Lancer</b> : les générations s'enchaînent. <b>+1 génération</b> : faire avancer le modèle génération par génération.</p>
+      <div class="stats">
+        <div><b id="sGen">0</b><span>génération</span></div>
+        <div><b id="sLight">0</b><span>claires</span></div>
+        <div><b id="sDark">0</b><span>sombres</span></div>
+      </div>
+    </div>
+  </div>
+</div></section>
+
+<style>
+.band h2{font-size:clamp(24px,3vw,32px)}
+.tl{list-style:none;margin:18px 0 0;padding:0;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:0 12px}
+.tl li{position:relative;padding-top:34px}
+.tl li::before{content:"";position:absolute;top:11px;left:-6px;right:-6px;height:8px;background:var(--tr)}
+.tl li:first-child::before{left:0;border-radius:4px 0 0 4px}.tl li:last-child::before{right:0;border-radius:0 4px 4px 0}
+.tl li::after{content:"";position:absolute;top:5px;left:0;width:20px;height:20px;border-radius:50%;background:var(--card);border:4px solid var(--acc)}
+.tl .cl{--tr:#d9d6c8}.tl .so{--tr:#3a3936}.tl .tr1{--tr:linear-gradient(90deg,#d9d6c8,#3a3936)}.tl .tr2{--tr:linear-gradient(90deg,#3a3936,#d9d6c8)}
+.tl b{font-family:Rubik;font-size:20px;color:var(--lichen);display:block;line-height:1.15}
+.tl p{margin:4px 0 0;font-size:14.5px;line-height:1.45}
+.tleg{display:flex;flex-wrap:wrap;gap:16px;font-size:14px;color:var(--soft);margin-top:14px}
+.tleg i{display:inline-block;width:26px;height:8px;border-radius:4px;vertical-align:middle;margin-right:6px;border:1px solid var(--line)}
+@media(max-width:860px){.tl{grid-template-columns:minmax(0,1fr);gap:0}
+ .tl li{padding:0 0 18px 40px}.tl li::before{top:0;bottom:0;left:6px;right:auto;width:8px;height:auto;border-radius:0}
+ .tl li:first-child::before{border-radius:4px 4px 0 0}.tl li:last-child::before{border-radius:0 0 4px 4px}
+ .tl li::after{top:2px;left:0}.tl .tr1{--tr:linear-gradient(#d9d6c8,#3a3936)}.tl .tr2{--tr:linear-gradient(#3a3936,#d9d6c8)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <h2>Ce qui s'est réellement passé</h2>
+  <ol class="tl">
+    <li class="cl"><b>vers 1819</b><p>Apparition, au hasard, de l'allèle sombre par mutation du gène <i>cortex</i>, chez un seul individu. Les troncs sont encore clairs.</p></li>
+    <li class="tr1"><b>1848</b><p>Première phalène sombre signalée près de Manchester. Les usines se multiplient.</p></li>
+    <li class="so"><b>vers 1895</b><p>La suie a recouvert les troncs et détruit les lichens clairs : sans eux, les troncs sont apparus foncés. Près de Manchester, la très grande majorité des phalènes sont sombres.</p></li>
+    <li class="so"><b>années 1950</b><p>Les expériences de Kettlewell montrent que les oiseaux mangent davantage les phalènes les plus visibles sur les troncs.</p></li>
+    <li class="tr2"><b>1956</b><p>Le Clean Air Act réduit la suie : les troncs s'éclaircissent et la forme claire redevient peu à peu majoritaire.</p></li>
+  </ol>
+  <div class="tleg"><span><i style="background:#d9d6c8"></i>troncs clairs (lichens)</span><span><i style="background:#3a3936"></i>troncs noircis par la suie</span><span><i style="background:var(--acc);width:12px;height:12px;border-radius:50%"></i>événement</span></div>
+</div></section>
+
+<style>
+.gbox summary{display:inline-flex;align-items:center;gap:10px;min-height:44px;padding:0 18px;border-radius:10px;border:2px solid var(--lichen);color:var(--lichen);font-weight:700;cursor:pointer;list-style:none}
+.gbox summary::-webkit-details-marker{display:none}
+.gbox summary::after{content:"▾";font-size:16px;transition:transform .2s}.gbox[open] summary::after{transform:rotate(180deg)}.gsub{font-weight:400;font-size:14px;color:var(--soft)}
+.gbox summary{flex-wrap:wrap;padding:6px 16px}
+.gbox summary:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.gene{margin-top:12px;display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:18px;align-items:center;background:var(--card);border:2px solid var(--lichen);border-radius:14px;padding:14px 18px;font-size:15px;max-width:980px}
+.gene h2{font-size:20px!important;margin-bottom:6px}.gene p{margin:.4em 0;max-width:68ch}
+.gene svg{width:100%;max-width:380px;height:auto;display:block;margin:auto}
+.pred{grid-column:1/-1;border-top:1px solid var(--line);padding-top:10px}.pred h3{font-size:17px;margin-bottom:2px}
+.gene .note{font-size:14px;color:var(--soft)}
+@media(max-width:760px){.gene{grid-template-columns:minmax(0,1fr)}}
+</style>
+<section class="band" style="padding-top:0"><div class="wrap">
+  <details class="gbox"><summary><svg width="26" height="26" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2a7 7 0 0 0-4 12.7c.7.6 1 1.3 1 2.1V18h6v-1.2c0-.8.4-1.5 1-2.1A7 7 0 0 0 12 2z" fill="#ffd54a" stroke="#b8860b" stroke-width="1.2"/><path d="M9 19.5h6M10 22h4" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"/><path d="M10 11.5l2 2.5 2-2.5" fill="none" stroke="#b8860b" stroke-width="1.2"/></svg>En savoir plus<span class="gsub">origine génétique du caractère carbonaria, prédateurs</span></summary>
+  <div class="gene">
+    <div>
+      <p>La couleur des ailes dépend d'un <b>gène</b> appelé <i>cortex</i>. Ce gène existe sous deux <b>allèles</b> : l'allèle «&nbsp;clair&nbsp;» (<i>typica</i>) et l'allèle «&nbsp;sombre&nbsp;» (<i>carbonaria</i>).</p>
+      <p>L'allèle sombre est apparu par <b>mutation</b> de l'ADN, <b>au hasard</b>, chez un seul individu, vers 1819 d'après les chercheurs : avant que les troncs ne noircissent, et non «&nbsp;pour&nbsp;» camoufler le papillon. Il est <b>transmis aux descendants</b>.</p>
+      <p>Chaque phalène possède deux exemplaires du gène. On note <b>C</b> l'allèle sombre et <b>c</b> l'allèle clair. L'allèle sombre est <b>dominant</b> : un seul exemplaire suffit pour que le papillon soit sombre : les phalènes C//C et C//c sont sombres, seules les c//c sont claires. Le caractère «&nbsp;sombre&nbsp;» se voit donc dès la première génération qui porte l'allèle, et les oiseaux peuvent tout de suite faire la différence. C'est pourquoi le phénotype «&nbsp;phalène sombre&nbsp;» s'est répandu <b>rapidement</b> dans la population.</p>
+      <p class="note">Source : van't Hof et al., <i>Nature</i>, 2016.</p>
+    </div>
+    <svg viewBox="0 0 420 352" role="img" aria-label="Génotypes et phénotypes : il suffit d'un allèle sombre pour que la phalène soit sombre">
+      <g font-family="Nunito,sans-serif" font-size="14" fill="currentColor">
+        <text x="10" y="20" font-weight="700">Génotype → phénotype</text>
+        <rect x="20" y="36" width="16" height="70" rx="8" fill="#9aa08f"/><rect x="44" y="36" width="16" height="70" rx="8" fill="#9aa08f"/>
+        <rect x="18" y="64" width="20" height="12" fill="#d9d4c4" stroke="currentColor" stroke-width="1"/><rect x="42" y="64" width="20" height="12" fill="#d9d4c4" stroke="currentColor" stroke-width="1"/>
+        <text x="80" y="66" font-weight="700" font-size="18">c//c</text>
+        <path d="M80 82 h120" stroke="currentColor" stroke-width="1.5"/><path d="M194 77 l8 5 l-8 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <g transform="translate(250 76)"><path d="M0 -4 Q-26 -20 -24 4 Q-14 18 0 8 Q14 18 24 4 Q26 -20 0 -4Z" fill="#dcd8cb" stroke="#777" stroke-width="1"/></g>
+        <text x="290" y="81">claire</text>
+        <rect x="20" y="136" width="16" height="70" rx="8" fill="#9aa08f"/><rect x="44" y="136" width="16" height="70" rx="8" fill="#9aa08f"/>
+        <rect x="18" y="164" width="20" height="12" fill="#2b2a27" stroke="currentColor" stroke-width="1"/><rect x="42" y="164" width="20" height="12" fill="#d9d4c4" stroke="currentColor" stroke-width="1"/>
+        <text x="80" y="166" font-weight="700" font-size="18">C//c</text>
+        <path d="M80 182 h120" stroke="currentColor" stroke-width="1.5"/><path d="M194 177 l8 5 l-8 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <g transform="translate(250 176)"><path d="M0 -4 Q-26 -20 -24 4 Q-14 18 0 8 Q14 18 24 4 Q26 -20 0 -4Z" fill="#262522" stroke="#777" stroke-width="1"/></g>
+        <text x="290" y="181">sombre</text>
+        <rect x="20" y="236" width="16" height="70" rx="8" fill="#9aa08f"/><rect x="44" y="236" width="16" height="70" rx="8" fill="#9aa08f"/>
+        <rect x="18" y="264" width="20" height="12" fill="#2b2a27" stroke="currentColor" stroke-width="1"/><rect x="42" y="264" width="20" height="12" fill="#2b2a27" stroke="currentColor" stroke-width="1"/>
+        <text x="80" y="266" font-weight="700" font-size="18">C//C</text>
+        <path d="M80 282 h120" stroke="currentColor" stroke-width="1.5"/><path d="M194 277 l8 5 l-8 5" fill="none" stroke="currentColor" stroke-width="1.5"/>
+        <g transform="translate(250 276)"><path d="M0 -4 Q-26 -20 -24 4 Q-14 18 0 8 Q14 18 24 4 Q26 -20 0 -4Z" fill="#262522" stroke="#777" stroke-width="1"/></g>
+        <text x="290" y="281">sombre</text>
+        <text x="10" y="340" font-size="13">C : allèle sombre (dominant) · c : allèle clair (récessif)</text>
+      </g>
+    </svg>
+    <div class="pred">
+      <h3>Qui mange les phalènes ?</h3>
+      <p>Des petits oiseaux insectivores qui chassent à vue, le jour, sur les troncs et les branches. Entre 2002 et 2007, le chercheur Michael Majerus en a observé neuf espèces : rouge-gorge, mésange charbonnière, mésange bleue, merle noir, étourneau, troglodyte, accenteur mouchet, pie et pic épeichette. Ils mangeaient surtout les phalènes les plus visibles sur l'écorce.</p>
+      <p class="note">Source : Cook et al., <i>Biology Letters</i>, 2012.</p>
+    </div>
+  </div>
+  </details>
+</div></section>
+
+<style>
+.quiz{background:light-dark(#e9eddc,#232a1c)}
+.qhead{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:12px;margin-bottom:16px}
+.score{font-family:Rubik;font-size:22px;font-weight:700}
+.q{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px 18px;margin-bottom:14px}
+.q h3{font-size:18px;font-family:Nunito;font-weight:700;line-height:1.35;margin-bottom:10px}
+.opts{display:grid;gap:8px}
+.opt{text-align:left;border:2px solid var(--line);background:var(--bg);color:var(--ink);padding:10px 14px;line-height:1.35}
+.opt:hover:not(:disabled){border-color:var(--ink)}
+.opt:disabled{cursor:default}
+.opt.good{border-color:var(--ok);background:light-dark(#e6f4e7,#1f3321)}
+.opt.bad{border-color:var(--ko);background:light-dark(#fdeaea,#3a1f1f)}
+.fb{margin-top:10px;font-size:15px;display:none}
+.fb b.g{color:var(--ok)}.fb b.r{color:var(--ko)}
+.final{display:none;background:var(--card);border:2px solid var(--lichen);border-radius:14px;padding:16px 18px;font-size:17px}
+footer{font-size:14px;color:var(--soft);text-align:center}
+</style>
+<section class="band quiz"><div class="wrap" style="max-width:860px">
+  <div class="qhead">
+    <h2>QCM : as-tu compris la sélection naturelle ?</h2>
+    <div class="row"><span class="score" id="score">0 / 0</span><button class="btn alt" id="qreset">Recommencer le QCM</button></div>
+  </div>
+  <p class="hint" style="margin:-6px 0 16px">Une seule bonne réponse par question. La correction s'affiche dès que tu cliques.</p>
+  <div id="qz"></div>
+  <div class="final" id="final"></div>
+</div></section>
+
+<footer class="band">Conception pédagogique : N. Rousseau, professeure de SVT (Lycée Jeanne d'Albret - académie de Versailles) · Inspiré du jeu « Phalènes » créé par Philippe Cosentino · Modèle simplifié : 60 phalènes affichées, la couleur est transmise aux descendants.</footer>
+
+<script>
+{
+const cv=document.getElementById('cv'),ctx=cv.getContext('2d');
+const $=id=>document.getElementById(id);
+const N=60,MAXG=60,MUT=0.003;
+const SC={
+ a:{pol:0,dark:0.1,birds:true,t:"Troncs clairs couverts de lichens. Au départ, 10 % de phalènes sombres."},
+ b:{pol:1,dark:0.05,birds:true,t:"La suie a recouvert les troncs et détruit les lichens clairs : les troncs sont devenus foncés. Au départ, seulement 5 % de phalènes sombres (mutation rare)."},
+ c:{pol:0,dark:0.9,birds:true,t:"L'air redevient pur, les troncs s'éclaircissent. Au départ, 90 % de phalènes sombres."},
+ d:{pol:1,dark:0.05,birds:false,t:"Troncs noircis mais aucun oiseau : la pollution suffit-elle à rendre les phalènes sombres ?"}
+};
+let cur='b',pol=1,birds=true,speed=0.5,gen=0,hist=[],moths=[],phase='idle',running=false,t0=0,hunt=[],bark=null,W=0,H=0,game=null,pause=0;
+
+function rnd(seed){let s=seed;return()=>{s=(s*16807)%2147483647;return(s-1)/2147483646}}
+function lerp(a,b,t){return a+(b-a)*t}
+function mix(c1,c2,t){return `rgb(${c1.map((v,i)=>Math.round(lerp(v,c2[i],t))).join(',')})`}
+
+function makeBark(){
+  const dpr=window.devicePixelRatio||1;W=cv.clientWidth;H=cv.clientHeight;
+  cv.width=W*dpr;cv.height=H*dpr;ctx.setTransform(dpr,0,0,dpr,0,0);
+  bark=document.createElement('canvas');bark.width=W*dpr;bark.height=H*dpr;
+  const b=bark.getContext('2d');b.setTransform(dpr,0,0,dpr,0,0);const r=rnd(7);
+  b.fillStyle=mix([226,224,214],[52,51,47],pol);b.fillRect(0,0,W,H);
+  for(let i=0;i<Math.round(W*H/900);i++){ // lichens
+    b.fillStyle=`rgba(${r()<.5?'188,200,160':'215,214,200'},${(0.55*(1-pol)).toFixed(2)})`;
+    b.beginPath();b.ellipse(r()*W,r()*H,4+r()*16,3+r()*10,r()*3,0,7);b.fill()}
+  for(let i=0;i<Math.round(W*H/1500);i++){ // lenticelles
+    b.fillStyle=`rgba(30,30,28,${(0.35+0.3*r()).toFixed(2)})`;
+    b.fillRect(r()*W,r()*H,10+r()*34,1.5+r()*2.5)}
+  for(let i=0;i<Math.round(W*H/700);i++){ // suie
+    b.fillStyle=`rgba(${r()<.5?'25,25,23':'70,68,62'},${(0.5*pol).toFixed(2)})`;
+    b.beginPath();b.ellipse(r()*W,r()*H,3+r()*12,2+r()*7,r()*3,0,7);b.fill()}
+}
+function newMoth(dark){return{x:.04+Math.random()*.92,y:.07+Math.random()*.86,a:Math.random()*6.28,dark,al:1,eaten:false}}
+function drawMoth(m){
+  const s=Math.max(8,W/70),x=m.x*W,y=m.y*H;
+  ctx.save();ctx.translate(x,y);ctx.rotate(m.a);ctx.globalAlpha=m.al;
+  ctx.fillStyle=m.dark?'#262522':'#dcd8cb';
+  for(const k of[-1,1]){ctx.beginPath();ctx.moveTo(0,-s*.15);ctx.quadraticCurveTo(k*s*1.1,-s*.7,k*s*1.05,s*.15);ctx.quadraticCurveTo(k*s*.6,s*.75,0,s*.35);ctx.fill()}
+  if(!m.dark){ctx.fillStyle='#4a4943';for(const[dx,dy]of[[-.55,-.15],[.55,-.15],[-.35,.25],[.4,.28],[-.8,0],[.8,.02]]){ctx.fillRect(dx*s,dy*s,1.6,1.6)}}
+  ctx.fillStyle=m.dark?'#151413':'#8f8a7c';ctx.beginPath();ctx.ellipse(0,s*.1,s*.13,s*.5,0,0,7);ctx.fill();
+  ctx.restore();ctx.globalAlpha=1}
+function drawRobin(x,y,ang,flap){ // rouge-gorge vu de profil
+  const s=Math.max(16,W/34),f=Math.cos(ang)>=0?1:-1;let t=f>0?ang:Math.PI-ang;if(t>Math.PI)t-=2*Math.PI;t=Math.max(-.6,Math.min(.6,t));
+  ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.rotate(f>0?t:-t);ctx.scale(s/20,s/20);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(2,14,14,3,0,0,7);ctx.fill();
+  ctx.fillStyle='#5b4a3a';ctx.beginPath();ctx.moveTo(-10,0);ctx.lineTo(-22,-5);ctx.lineTo(-21,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#7a624c';ctx.beginPath();ctx.ellipse(-1,1,13,9,0,0,7);ctx.fill();
+  ctx.fillStyle='#f08a3c';ctx.beginPath();ctx.ellipse(5,3,8,7,.3,0,7);ctx.fill();
+  ctx.fillStyle='#7a624c';ctx.beginPath();ctx.arc(9,-6,7,0,7);ctx.fill();
+  ctx.fillStyle='#f08a3c';ctx.beginPath();ctx.ellipse(12,-2,4.5,4,0,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(11,-8,2,0,7);ctx.fill();ctx.fillStyle='#111';ctx.beginPath();ctx.arc(11.5,-8,1.3,0,7);ctx.fill();
+  ctx.fillStyle='#2a2b27';ctx.beginPath();ctx.moveTo(15.5,-7);ctx.lineTo(21,-5.5);ctx.lineTo(15.5,-4);ctx.fill();
+  const w=Math.sin(flap)*1.1;ctx.fillStyle='#5b4a3a';ctx.save();ctx.translate(-3,-3);ctx.rotate(-.5+w*.9);
+  ctx.beginPath();ctx.ellipse(-6,-4,11,5,-.2,0,7);ctx.fill();ctx.strokeStyle='#3e3226';ctx.lineWidth=.8;ctx.beginPath();ctx.moveTo(-14,-4);ctx.lineTo(2,-4);ctx.stroke();ctx.restore();
+  ctx.restore()}
+function drawBird(x,y,ang,flap,k){(k?drawRobin:drawTit)(x,y,ang,flap)}
+function drawTit(x,y,ang,flap){ // mésange charbonnière vue de profil
+  const s=Math.max(16,W/34),f=Math.cos(ang)>=0?1:-1;let t=f>0?ang:Math.PI-ang;if(t>Math.PI)t-=2*Math.PI;t=Math.max(-.6,Math.min(.6,t));
+  ctx.save();ctx.translate(x,y);ctx.scale(f,1);ctx.rotate(f>0?t:-t);ctx.scale(s/20,s/20);
+  ctx.fillStyle='rgba(0,0,0,.18)';ctx.beginPath();ctx.ellipse(2,14,14,3,0,0,7);ctx.fill();
+  ctx.fillStyle='#4f6273';ctx.beginPath();ctx.moveTo(-9,0);ctx.lineTo(-24,-3);ctx.lineTo(-23,4);ctx.closePath();ctx.fill();
+  ctx.fillStyle='#8a9a4e';ctx.beginPath();ctx.ellipse(-2,0,13,8.5,0,0,7);ctx.fill();
+  ctx.fillStyle='#f2d03b';ctx.beginPath();ctx.ellipse(4,3,8.5,6.5,.25,0,7);ctx.fill();
+  ctx.strokeStyle='#151515';ctx.lineWidth=2.6;ctx.lineCap='round';ctx.beginPath();ctx.moveTo(9,0);ctx.quadraticCurveTo(5,5,-1,8);ctx.stroke();
+  ctx.fillStyle='#151515';ctx.beginPath();ctx.arc(9,-6,7,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.ellipse(10,-4.5,4,2.8,-.2,0,7);ctx.fill();
+  ctx.fillStyle='#fff';ctx.beginPath();ctx.arc(11.5,-9,1.1,0,7);ctx.fill();
+  ctx.fillStyle='#151515';ctx.beginPath();ctx.moveTo(15.5,-7.5);ctx.lineTo(19,-6.3);ctx.lineTo(15.5,-5);ctx.fill();
+  const w=Math.sin(flap)*1.1;ctx.save();ctx.translate(-3,-3);ctx.rotate(-.5+w*.9);
+  ctx.fillStyle='#4f6273';ctx.beginPath();ctx.ellipse(-6,-4,11,5,-.2,0,7);ctx.fill();
+  ctx.strokeStyle='#f4f4ef';ctx.lineWidth=1.4;ctx.beginPath();ctx.moveTo(-10,-5);ctx.lineTo(0,-5.5);ctx.stroke();ctx.restore();
+  ctx.restore()}
+
+function counts(){let d=0;for(const m of moths)if(!m.eaten&&m.dark)d++;return{d,l:moths.filter(m=>!m.eaten).length-d}}
+function stats(){const c=counts();$('sGen').textContent=gen;$('sLight').textContent=c.l;$('sDark').textContent=c.d}
+function record(){const c=counts(),n=c.d+c.l;hist[gen]={p:n?100*c.d/n:0,pol};drawGraph();stats()}
+
+function reset(){
+  const s=SC[cur];document.querySelectorAll('.sb').forEach(x=>x.setAttribute('aria-pressed',x.dataset.s===cur));stopRun();phase='idle';game=null;
+  pol=s.pol;birds=s.birds;$('pol').value=pol*100;$('birds').checked=birds;polLabel();$('scTxt').textContent=s.t;
+  gen=0;hist=[];const nd=Math.round(N*s.dark);
+  moths=Array.from({length:N},(_,i)=>newMoth(i<nd));makeBark();record();
+  $('phase').textContent='Génération 0';$('msg').style.display='none';
+}
+function polLabel(){$('polTxt').textContent=pol<.25?'claires, avec lichens':pol<.75?'assez sombres':'noircies par la suie'}
+
+function startHunt(){
+  const alive=moths.filter(m=>!m.eaten);
+  hunt=[];
+  if(birds){for(const m of alive){const vis=Math.abs((m.dark?1:0)-pol);if(Math.random()<0.08+0.42*vis)hunt.push({m})}}
+  const gap=Math.min(140,1700/Math.max(1,hunt.length)),dur=750;
+  hunt.forEach((h,i)=>{const e=Math.random()*4|0,sx=e==0?-40:e==1?W+40:Math.random()*W,sy=e==2?-40:e==3?H+40:Math.random()*H;
+    h.st=i*gap;h.k=Math.random()<.5;h.ar=h.st+dur*.55;h.en=h.st+dur;h.sx=sx;h.sy=sy;h.ex=W*(Math.random()<.5?-0.1:1.1);h.ey=Math.random()*H});
+  phase='hunt';t0=performance.now();
+  $('phase').textContent=birds?(hunt.length?'Mésanges et rouges-gorges chassent…':'Aucune proie repérée'):'Pas de prédateurs';
+}
+function reproduce(){
+  const surv=moths.filter(m=>!m.eaten);const pool=surv.length?surv:moths;
+  moths=Array.from({length:N},()=>{let d=pool[Math.random()*pool.length|0].dark;if(Math.random()<MUT)d=!d;const m=newMoth(d);m.al=0;return m});
+  phase='repro';t0=performance.now();$('phase').textContent='Reproduction des survivants';
+}
+function endGen(){gen++;record();phase='idle';$('phase').textContent='Génération '+gen;
+  if(running){if(gen>=MAXG){stopRun();$('phase').textContent='Fin : '+gen+' générations'}else pause=performance.now()}}
+function stepGen(){if(phase==='idle'&&!game)startHunt()}
+function stopRun(){running=false;$('run').textContent='▶ Lancer'}
+
+function loop(now){
+  if(!W){requestAnimationFrame(loop);return}
+  ctx.drawImage(bark,0,0,W,H);
+  const t=(now-t0)*speed;
+  if(phase==='repro'){const k=Math.min(1,t/600);moths.forEach(m=>m.al=k);if(k>=1)endGen()}
+  for(const m of moths)if(!m.eaten)drawMoth(m);
+  if(phase==='hunt'){
+    let done=true;
+    for(const h of hunt){
+      if(t<h.en)done=false;
+      if(t<h.st||t>h.en)continue;
+      let x,y,ang;
+      if(t<h.ar){const k=(t-h.st)/(h.ar-h.st);x=lerp(h.sx,h.m.x*W,k);y=lerp(h.sy,h.m.y*H,k);ang=Math.atan2(h.m.y*H-h.sy,h.m.x*W-h.sx)}
+      else{h.m.eaten=true;const k=(t-h.ar)/(h.en-h.ar);x=lerp(h.m.x*W,h.ex,k);y=lerp(h.m.y*H,h.ey,k);ang=Math.atan2(h.ey-h.m.y*H,h.ex-h.m.x*W)}
+      drawBird(x,y,ang,now/60,h.k);
+    }
+    stats();
+    if(done&&t>400)reproduce();
+  }
+  if(game){const left=Math.max(0,15-(now-game.t)/1000);$('timer').textContent=Math.ceil(left)+' s';
+    for(const p of game.puffs){const k=(now-p.t)/400;if(k<1){ctx.strokeStyle=`rgba(224,85,44,${1-k})`;ctx.lineWidth=3;ctx.beginPath();ctx.arc(p.x,p.y,8+k*22,0,7);ctx.stroke()}}
+    if(left<=0)endGame()}
+  if(running&&phase==='idle'&&!game&&now-pause>350/speed)startHunt();
+  requestAnimationFrame(loop);
+}
+
+function startGame(){
+  if(game)return;stopRun();if(phase!=='idle'){$('msg').style.display='block';$('msg').textContent='Attends la fin de la génération en cours.';return}
+  game={t:performance.now(),l:0,d:0,puffs:[]};$('timer').style.display='block';$('game').disabled=true;
+  $('phase').textContent='Clique sur les phalènes que tu repères !';$('msg').style.display='none';
+}
+function endGame(){
+  const g=game;game=null;$('timer').style.display='none';$('game').disabled=false;
+  const tot=g.l+g.d,m=$('msg');m.style.display='block';
+  const fond=pol<.5?'clair':'sombre',cam=pol<.5?'claires':'sombres';
+  m.innerHTML=tot?`Tu as mangé <b>${g.l} claire(s)</b> et <b>${g.d} sombre(s)</b>. Sur un tronc ${fond}, les phalènes ${cam} étaient sans doute plus difficiles à repérer : elles survivent davantage et se reproduisent. Tu viens d'exercer une <b>pression de sélection</b> : comme les oiseaux, tu es l'<b>agent de sélection</b> !`:`Tu n'as attrapé aucune phalène… Elles sont bien camouflées ! Les survivantes se reproduisent.`;
+  reproduce();
+}
+cv.addEventListener('pointerdown',e=>{
+  if(!game)return;const r=cv.getBoundingClientRect(),x=e.clientX-r.left,y=e.clientY-r.top,rad=Math.max(16,W/40);
+  let best=null,bd=1e9;for(const m of moths){if(m.eaten)continue;const d=Math.hypot(m.x*W-x,m.y*H-y);if(d<bd){bd=d;best=m}}
+  if(best&&bd<rad){best.eaten=true;best.dark?game.d++:game.l++;game.puffs.push({x:best.x*W,y:best.y*H,t:performance.now()});stats()}
+});
+
+function drawGraph(){
+  const s=$('gr'),w=s.clientWidth,h=s.clientHeight;if(!w)return;
+  const ml=40,mr=10,mt=8,mb=26,n=Math.max(30,hist.length-1),X=g=>ml+(w-ml-mr)*g/n,Y=p=>mt+(h-mt-mb)*(1-p/100);
+  const ink=getComputedStyle(document.body).color;let o='';
+  hist.forEach((e,g)=>{if(g<hist.length-1)o+=`<rect x="${X(g)}" y="${Y(e.pol*100)}" width="${X(g+1)-X(g)+.5}" height="${Y(0)-Y(e.pol*100)}" fill="#8a8a84" opacity=".22"/>`});
+  for(const p of[0,25,50,75,100])o+=`<line x1="${ml}" x2="${w-mr}" y1="${Y(p)}" y2="${Y(p)}" stroke="${ink}" opacity=".12"/><text x="${ml-6}" y="${Y(p)+4}" text-anchor="end" font-size="12" fill="${ink}" opacity=".7">${p}%</text>`;
+  const st=w<520?10:5;for(let g=0;g<=n;g+=st)o+=`<text x="${X(g)}" y="${h-8}" text-anchor="middle" font-size="12" fill="${ink}" opacity=".7">${g}</text>`;
+  if(hist.length){o+=`<polyline fill="none" stroke="#e0552c" stroke-width="3" stroke-linejoin="round" points="${hist.map((e,g)=>X(g)+','+Y(e.p)).join(' ')}"/>`;
+    const l=hist.length-1;o+=`<circle cx="${X(l)}" cy="${Y(hist[l].p)}" r="5" fill="#e0552c"/>`}
+  s.innerHTML=o;
+}
+const ro=new ResizeObserver(()=>{makeBark();drawGraph()});ro.observe(cv);ro.observe($('gr'));
+
+document.querySelectorAll('.sb').forEach(x=>x.onclick=()=>{cur=x.dataset.s;reset()});$('reset').onclick=reset;
+$('pol').oninput=e=>{pol=e.target.value/100;polLabel();makeBark()};
+$('birds').onchange=e=>birds=e.target.checked;
+
+$('run').onclick=()=>{if(game)return;running=!running;$('run').textContent=running?'❚❚ Pause':'▶ Lancer';if(running&&gen>=MAXG)reset(),running=true,$('run').textContent='❚❚ Pause';pause=0};
+$('step').onclick=()=>{stopRun();stepGen()};
+$('game').onclick=startGame;
+reset();requestAnimationFrame(loop);
+
+/* ---------- QCM ---------- */
+const Q=[
+ {q:"Avant 1850, dans les forêts anglaises aux troncs clairs couverts de lichens, quelle forme de phalène était la plus fréquente ?",o:["La forme sombre","La forme claire","Les deux formes en proportions égales"],c:1,e:"Sur un tronc clair, la forme claire est camouflée : elle échappe mieux aux oiseaux. La forme sombre, très visible, restait rare."},
+ {q:"D'où vient la forme sombre (carbonaria) ?",o:["Les phalènes se sont salies avec la suie","Les phalènes ont foncé pour se cacher","D'une mutation d'un gène, transmise aux descendants","Les oiseaux ont provoqué l'apparition de la couleur"],c:2,e:"La couleur sombre est due à un allèle apparu par mutation, de façon aléatoire. Il est transmis à la descendance : c'est un caractère héréditaire."},
+ {q:"La pollution a-t-elle « créé » les phalènes sombres ?",o:["Oui, la suie a provoqué la mutation","Non : la forme sombre existait déjà, la pollution a modifié les chances de survie de chaque forme","Oui, car les phalènes s'adaptent volontairement à leur milieu"],c:1,e:"La mutation est apparue au hasard, indépendamment du milieu. L'environnement ne crée pas le caractère : il trie les individus qui le portent (essaie le scénario 4 sans oiseaux)."},
+ {q:"Dans cette histoire, quel est l'agent de sélection ?",o:["La suie des usines","Les oiseaux insectivores qui chassent à vue","Les lichens","Le vent"],c:1,e:"Ce sont les oiseaux qui éliminent préférentiellement les phalènes les plus visibles. La couleur des troncs détermine quelle forme est la plus visible."},
+ {q:"Pourquoi la forme sombre devient-elle majoritaire dans les forêts polluées ?",o:["Les sombres sont mieux camouflées, survivent davantage, ont plus de descendants et leur transmettent l'allèle sombre","Les claires deviennent sombres au cours de leur vie","Les sombres pondent toujours plus d'œufs que les claires, quel que soit le milieu"],c:0,e:"C'est la sélection naturelle : un avantage de survie dans ce milieu → plus de descendants → l'allèle devient plus fréquent génération après génération."},
+ {q:"Qu'est-ce qui évolue au cours des générations ?",o:["Chaque phalène individuellement","La fréquence des allèles dans la population","Uniquement la couleur des troncs"],c:1,e:"Un individu garde sa couleur toute sa vie. C'est la composition de la population (la fréquence de chaque allèle) qui change : c'est l'évolution."},
+ {q:"Dans le scénario sans oiseaux, la proportion de phalènes sombres…",o:["augmente rapidement, car les troncs sont noirs","varie peu et au hasard, car il n'y a pas de sélection","devient forcément 100 %"],c:1,e:"Sans prédateur, aucune forme n'a d'avantage : les fréquences ne varient qu'au hasard des reproductions (c'est la dérive génétique)."},
+ {q:"Après 1956, l'air redevient pur et les troncs s'éclaircissent. Que se passe-t-il ?",o:["Les phalènes sombres restent majoritaires pour toujours","La forme claire redevient avantagée et sa fréquence augmente","Les deux formes disparaissent"],c:1,e:"Un caractère n'est avantageux que dans un milieu donné. Quand le milieu change, le sens de la sélection s'inverse."},
+ {q:"Quelle phrase définit le mieux la sélection naturelle ?",o:["Les individus se transforment pour s'adapter à leur milieu","Le tri, par le milieu, des individus porteurs de caractères héréditaires qui leur donnent un meilleur succès reproducteur","La disparition au hasard de certains individus"],c:1,e:"La sélection naturelle augmente la fréquence des allèles qui favorisent la survie et la reproduction dans un environnement donné. Le hasard seul, c'est la dérive."},
+ {q:"Une forme claire peut-elle apparaître dans une population devenue presque entièrement sombre ?",o:["Non, jamais","Oui, par mutation ou parce que l'allèle clair est encore présent chez quelques individus","Oui, si un oiseau mange un papillon sombre"],c:1,e:"Les mutations continuent à apparaître au hasard et l'allèle clair persiste souvent chez quelques individus. Le milieu décidera ensuite de son devenir."}
+];
+let ans=0,good=0;
+function quiz(){
+  ans=0;good=0;$('final').style.display='none';
+  $('qz').innerHTML=Q.map((x,i)=>`<div class="q" data-i="${i}"><h3>${i+1}. ${x.q}</h3><div class="opts">${x.o.map((t,j)=>`<button class="opt" data-j="${j}">${t}</button>`).join('')}</div><div class="fb"></div></div>`).join('');
+  score();
+}
+function score(){$('score').textContent=`${good} / ${ans}`}
+$('qz').addEventListener('click',e=>{
+  const b=e.target.closest('.opt');if(!b||b.disabled)return;
+  const card=b.closest('.q'),x=Q[+card.dataset.i],j=+b.dataset.j,ok=j===x.c;
+  card.querySelectorAll('.opt').forEach((o,k)=>{o.disabled=true;if(k===x.c)o.classList.add('good')});
+  if(!ok)b.classList.add('bad');
+  const fb=card.querySelector('.fb');fb.style.display='block';
+  fb.innerHTML=(ok?'<b class="g">Bonne réponse !</b> ':'<b class="r">Pas tout à fait.</b> ')+x.e;
+  ans++;if(ok)good++;score();
+  if(ans===Q.length){const f=$('final');f.style.display='block';
+    f.innerHTML=`<b>Score final : ${good} / ${Q.length}.</b> `+(good>=9?'Excellent, tu maîtrises la sélection naturelle !':good>=6?'Bien joué ! Relis les corrections des questions manquées.':'Refais la simulation (scénarios 2, 3 et 4), puis retente le QCM.')}
+});
+$('qreset').onclick=quiz;quiz();
+}
+</script>
+</body>
+</html>
